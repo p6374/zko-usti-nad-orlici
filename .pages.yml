@@ -42,21 +42,6 @@ content:
       - name: onas
         label: Fotografie v sekci O nás
         type: image
-      - name: galerie1
-        label: Galerie 1
-        type: image
-      - name: galerie2
-        label: Galerie 2
-        type: image
-      - name: galerie3
-        label: Galerie 3
-        type: image
-      - name: galerie4
-        label: Galerie 4
-        type: image
-      - name: galerie5
-        label: Galerie 5
-        type: image
   - name: clenove
     label: "Členové a psi"
     type: file
@@ -100,3 +85,161 @@ content:
               - name: fotografie
                 label: "Fotografie psa"
                 type: image
+# Další sekce, upravitelné z počítače i z telefonu přes Pages CMS.
+  - name: aktuality
+    label: "Aktuality a novinky"
+    type: file
+    path: content/aktuality.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: items
+        label: "Zveřejněné a připravené články"
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{nazev}"
+        fields:
+          - name: nazev
+            label: "Nadpis aktuality"
+            type: string
+            required: true
+          - name: datum
+            label: "Datum zveřejnění"
+            type: date
+            options:
+              format: yyyy-MM-dd
+          - name: kategorie
+            label: "Kategorie"
+            type: string
+          - name: text
+            label: "Krátký text"
+            type: text
+          - name: fotografie
+            label: "Fotografie"
+            type: image
+          - name: odkaz
+            label: "Odkaz na podrobnosti (volitelné)"
+            type: string
+          - name: zverejnit
+            label: "Zveřejnit na webu"
+            type: boolean
+            default: true
+
+  - name: kalendar_zko
+    label: "Kalendář akcí ZKO"
+    type: file
+    path: content/akce.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: items
+        label: "Zkoušky, závody a klubové akce"
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{nazev}"
+        fields:
+          - name: nazev
+            label: "Název akce"
+            type: string
+            required: true
+          - name: datum
+            label: "Datum akce"
+            type: date
+            required: true
+            options:
+              format: yyyy-MM-dd
+          - name: cas
+            label: "Čas (například 9:00)"
+            type: string
+          - name: misto
+            label: "Místo konání"
+            type: string
+          - name: popis
+            label: "Popis a informace"
+            type: text
+          - name: fotografie
+            label: "Fotografie"
+            type: image
+          - name: odkaz
+            label: "Odkaz na propozice/přihlášku"
+            type: string
+          - name: zverejnit
+            label: "Zveřejnit na webu"
+            type: boolean
+            default: true
+
+  - name: historie_zko
+    label: "Historie a kronika"
+    type: file
+    path: content/historie.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: uvod
+        label: "Úvodní text historie"
+        type: text
+      - name: items
+        label: "Kapitoly historie"
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{nazev}"
+        fields:
+          - name: obdobi
+            label: "Rok nebo období"
+            type: string
+          - name: nazev
+            label: "Nadpis kapitoly"
+            type: string
+            required: true
+          - name: text
+            label: "Historický text"
+            type: text
+          - name: fotografie
+            label: "Snímek z kroniky"
+            type: image
+          - name: zverejnit
+            label: "Zveřejnit kapitolu"
+            type: boolean
+            default: true
+
+  - name: galerie_zko
+    label: "Fotogalerie webu"
+    type: file
+    path: content/galerie.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: items
+        label: "Fotografie – přidávat, řadit a odebírat"
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{nazev}"
+        fields:
+          - name: nazev
+            label: "Popisek fotografie"
+            type: string
+            required: true
+          - name: fotografie
+            label: "Fotografie (z galerie nebo nahrát)"
+            type: image
+            required: true
+          - name: popis
+            label: "Alternativní popis fotografie"
+            type: text
+          - name: zverejnit
+            label: "Zveřejnit"
+            type: boolean
+            default: true
+
