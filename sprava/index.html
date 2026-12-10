@@ -46,12 +46,24 @@
       <h2>Otevřít administraci</h2>
       <p>Editor Pages CMS ukládá změny přímo do propojeného GitHub repozitáře. Web je následně automaticky nasazen přes Cloudflare Pages.</p>
       <a class="button" href="https://app.pagescms.org/" rel="noopener noreferrer">↗ Otevřít editor webu</a>
-      <div class="notice">Editor vyžaduje přihlášení k účtu GitHub, který má přístup k webu. Heslo se na této stránce nezadává.</div>
+      <div class="notice"><strong>Majitel webu:</strong> přihlásí se vlastním účtem GitHub. <strong>Pověřený editor:</strong> přihlásí se vlastním účtem po e-mailové pozvánce z Pages CMS. Tvoje hesla ani přístup ke GitHubu nepotřebuje.</div>
+    </section>
+    <section class="panel" id="povereny-editor">
+      <h2>Pověřený editor – vlastní přihlášení</h2>
+      <p>Každý pověřený člověk používá vlastní e-mailovou adresu a přihlášení do Pages CMS. Nesdílej své přístupové údaje do GitHubu ani Cloudflare.</p>
+      <ol class="steps">
+        <li><b>Majitel otevře projekt v Pages CMS.</b><span>Přihlásí se svým účtem GitHub a zvolí repozitář <code>p6374/zko-usti-nad-orlici</code>.</span></li>
+        <li><b>V sekci Collaborators vybere Invite collaborator.</b><span>Vyplní e-mail pověřeného člověka a odešle pozvánku.</span></li>
+        <li><b>Editor přijme pozvánku ve svém e-mailu.</b><span>Přihlásí se pod svou vlastní e-mailovou identitou. Nepotřebuje vlastní GitHub účet ani tvoje heslo.</span></li>
+        <li><b>Editor upravuje obsah v dostupných rubrikách.</b><span>Změny se ukládají do GitHubu prostřednictvím Pages CMS a následně se nasazují na web.</span></li>
+      </ol>
+      <div class="notice">Bezplatný tarif umožňuje spolupracovníkům upravovat veškerý obsah zpřístupněný v nastavení webu. Jestli má mít editor přístup jen k vybraným rubrikám, jsou v hostované verzi Pages CMS potřebné placené role Pro.</div>
+      <a class="button outline" href="https://pagescms.org/docs/guides/collaborators/" target="_blank" rel="noopener noreferrer">Návod pro pozvání editora ↗</a>
     </section>
     <section class="panel">
-      <h2>Jak přidat člena a psa</h2>
+      <h2>Jak upravovat obsah webu</h2>
       <ol class="steps">
-        <li><b>Přihlas se přes GitHub.</b><span>Při prvním spuštění může být potřeba povolit Pages CMS přístup k repozitáři.</span></li>
+        <li><b>Přihlas se vlastním účtem.</b><span>Majitel webu přes GitHub, pozvaný editor přes svou e-mailovou identitu.</span></li>
         <li><b>Otevři repozitář p6374/zko-usti-nad-orlici.</b><span>Vyber větev main a položku „Členové a psi“.</span></li>
         <li><b>Vyber rubriku, kterou chceš upravit.</b><span>Například „Členové a psi“, „Aktuality a novinky“, „Kalendář akcí ZKO“, „Historie a kronika“ nebo „Fotogalerie webu“.</span></li>
         <li><b>Vyplň, případně přidej fotografii a ulož.</b><span>Fotografii můžeš vybrat z telefonu nebo z knihovny. Změny se uloží do GitHubu a po nasazení se zobrazí na webu.</span></li>
