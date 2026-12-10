@@ -38,18 +38,24 @@
 <body>
   <header class="top"><div class="wrap">
     <div class="brand">ZKO Ústí nad Orlicí</div>
-    <h1>Správa webu z telefonu</h1>
-    <p>Členové, psi, zkoušky, aktuality, kalendář, historie, galerie i texty na jednom místě. Z počítače i mobilu.</p>
+    <h1>Administrace ZKO</h1>
+    <p>Psí školička na prvním místě. Další obsah webu může pověřený editor spravovat podle přiděleného přístupu.</p>
   </div></header>
   <main class="wrap">
+    <section class="panel" id="skolicka">
+      <h2>1. Psí školička – hlavní pracovní oblast</h2>
+      <p>Pověřený správce zde upravuje termíny, časy výcviku, novinky, fotografie a zveřejnění. Ovládání je připravené pro mobil i počítač.</p>
+      <a class="button" href="/sprava-skolicky/">Otevřít správu školičky ↗</a>
+      <div class="notice">Samostatné přihlášení přes Cloudflare Access: každý používá svůj e-mail. Aby ukládání fungovalo, musí být v Cloudflare aktivováno ověřování a úložiště <code>SKOLICKA_KV</code>. To zatím nemáme potvrzené.</div>
+    </section>
     <section class="panel">
-      <h2>Otevřít administraci</h2>
+      <h2>2. Ostatní části webu – Pages CMS</h2>
       <p>Editor Pages CMS ukládá změny přímo do propojeného GitHub repozitáře. Web je následně automaticky nasazen přes Cloudflare Pages.</p>
       <a class="button" href="https://app.pagescms.org/" rel="noopener noreferrer">↗ Otevřít editor webu</a>
       <div class="notice"><strong>Majitel webu:</strong> přihlásí se vlastním účtem GitHub. <strong>Pověřený editor:</strong> přihlásí se vlastním účtem po e-mailové pozvánce z Pages CMS. Tvoje hesla ani přístup ke GitHubu nepotřebuje.</div>
     </section>
     <section class="panel" id="povereny-editor">
-      <h2>Pověřený editor – vlastní přihlášení</h2>
+      <h2>Pověřený editor – vlastní přístup k dalším rubrikám</h2>
       <p>Každý pověřený člověk používá vlastní e-mailovou adresu a přihlášení do Pages CMS. Nesdílej své přístupové údaje do GitHubu ani Cloudflare.</p>
       <ol class="steps">
         <li><b>Majitel otevře projekt v Pages CMS.</b><span>Přihlásí se svým účtem GitHub a zvolí repozitář <code>p6374/zko-usti-nad-orlici</code>.</span></li>
@@ -87,12 +93,7 @@
       <a class="button outline" href="https://zko-usti-nad-orlici.pages.dev/" rel="noopener noreferrer">Zobrazit web ZKO ↗</a>
       <p style="margin:15px 0 0;font-size:.89rem">Tip pro Android: v prohlížeči Chrome otevři nabídku ⋮ a zvol „Přidat na plochu“. Příště otevřeš správu jedním klepnutím.</p>
     </section>
-    <section class="panel">
-      <h2>Samostatná správa psí školičky</h2>
-      <p>Termíny výcviku, novinky a fotografie může spravovat pověřený člověk samostatně. Přístup je oddělen od správy členů a psů.</p>
-      <a class="button outline" href="/sprava-skolicky/">Otevřít správu školičky ↗</a>
-    </section>
   </main>
-  <footer>Správu obsahu zajišťuje Pages CMS · Přihlášení přes GitHub</footer>
+  <footer>Školička: Cloudflare Access · Ostatní rubriky: Pages CMS</footer>
 </body>
 </html>
