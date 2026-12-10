@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://zko-usti-nad-orlici.pages.dev/sitemap.xml
