@@ -44,15 +44,17 @@
   function applyPhotos(photos) {
     if (!photos || typeof photos !== "object") return;
     applyImage(".hero-photo", photos.uvod);
-    applyImage(".course-public-banner", photos.kurzy, true);
+    applyImage(".course-public-banner img", photos.kurzy);
+    if (photos.kurzy && document.querySelector(".course-public-banner img")) document.querySelector(".course-public-banner img").alt = "Fotografie ZKO Ústí nad Orlicí";
     applyImage(".about-picture img", photos.onas);
     // Gallery images are buttons with background image and lightbox data.
-    const gallery = document.querySelectorAll("#galerie .gallery-img");
+    const gallery = document.querySelectorAll("#galerie .gallery-feature-card");
     for (let i = 0; i < gallery.length; i++) {
       const src = photos["galerie" + (i + 1)];
       if (typeof src !== "string" || !src.trim()) continue;
       if (!src.startsWith("/") && !/^https:\/\//i.test(src)) continue;
-      gallery[i].style.backgroundImage = "url(" + JSON.stringify(src) + ")";
+      const image = gallery[i].querySelector("img");
+      if (image) { image.src = src; image.removeAttribute("srcset"); }
       gallery[i].setAttribute("data-photo", src);
     }
   }
