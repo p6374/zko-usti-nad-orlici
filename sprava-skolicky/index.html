@@ -17,6 +17,11 @@ textarea{min-height:110px;resize:vertical}input[type=file]{width:100%;font:inher
 small,.muted{color:#5c7063}.item p{margin:6px 0 13px}.item img{width:100%;max-width:170px;height:100px;object-fit:cover;border-radius:8px}
 #preview{max-width:100%;max-height:180px;object-fit:contain;display:none;border-radius:8px;margin:10px 0}
 #message{padding:12px 14px;background:#f5f0db;border-radius:9px;line-height:1.45;margin:14px 0}
+#defaults-panel summary{cursor:pointer;list-style-position:outside;font-size:1.12rem;font-weight:700;color:#193e2c}
+#defaults-panel summary:focus-visible{outline:2px solid #197a53;outline-offset:3px}
+#defaults-panel .defaults-desc{margin:13px 0 8px}
+#defaultsStatus{margin:12px 0 0;font-size:.92rem;color:#315b40}
+#defaultsDescription{min-height:110px}
 #editor[hidden],#preview[hidden]{display:none}footer{text-align:center;color:#597363;padding:22px}
 @media(max-width:540px){.grid{grid-template-columns:1fr}.panel{padding:16px}}
 </style></head><body>
@@ -27,6 +32,20 @@ small,.muted{color:#5c7063}.item p{margin:6px 0 13px}.item img{width:100%;max-wi
 <div class="actions"><button id="new" type="button">+ Přidat termín nebo aktualitu</button>
 <a class="button secondary" href="/skolicka/" target="_blank" rel="noopener">Zobrazit veřejnou školičku ↗</a></div>
 <p id="message" role="status">Ověřuji přístup k administraci…</p>
+</section>
+<section class="panel" id="defaults-panel">
+  <details>
+    <summary>Trvalé údaje – místo cvičení a poznámka</summary>
+    <p class="defaults-desc">Tyto údaje se budou automaticky vyplňovat do každého <strong>nového</strong> termínu. Nastavení je společné pro všechny pověřené správce, ale u jednotlivého termínu ho lze kdykoli změnit. Již uložené termíny se nezmění.</p>
+    <form id="defaultsForm">
+      <label for="defaultsLocation">Stálé místo cvičení</label>
+      <input id="defaultsLocation" maxlength="130" value="Cvičiště ZKO" placeholder="Například Cvičiště ZKO">
+      <label for="defaultsDescription">Stálá poznámka / popis</label>
+      <textarea id="defaultsDescription" maxlength="1800" placeholder="Sem napište opakovanou poznámku nebo pokyny pro účastníky. Stačí ji uložit jednou."></textarea>
+      <div class="actions"><button id="saveDefaults" type="submit">Uložit trvalé údaje</button></div>
+      <p id="defaultsStatus" role="status"></p>
+    </form>
+  </details>
 </section>
 <section id="editor" class="panel" hidden>
 <h2 id="editorTitle">Nová položka</h2>
@@ -48,7 +67,7 @@ small,.muted{color:#5c7063}.item p{margin:6px 0 13px}.item img{width:100%;max-wi
 <script>
 "use strict";
 const $=id=>document.getElementById(id), URL_BASE="/sprava-skolicky/api/";
-let items=[],editId=null,currentImage="";
+let items=[],editId=null,currentImage="",defaults={location:"Cvičiště ZKO",description:""};
 const message=(txt,bad=false)=>{const el=$("message");el.textContent=txt;el.style.background=bad?"#ffe8e2":"#e5f2e9"};
 async function request(action,options={}) {
   const response=await fetch(URL_BASE+action,{credentials:"same-origin",cache:"no-store",...options});
@@ -76,7 +95,11 @@ function displayList(){
 function openForm(entry=null){
   editId=entry?.id||null;currentImage=entry?.image||"";
   $("editorTitle").textContent=entry?"Upravit položku":"Nová položka";
-  for(const id of ["title","time","location","description","link"])$(id).value=entry?.[id]||"";
+  for(const id of ["title","time","location","description","link"]) {
+    if(entry) $(id).value=entry[id]||"";
+    else if(id==="location"||id==="description") $(id).value=defaults[id]||"";
+    else $(id).value="";
+  }
   $("date").value=entry?.date||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
   $("published").checked=entry?.published??true;
   $("photo").value="";
@@ -121,7 +144,46 @@ $("photo").addEventListener("change",event=>{
   const file=event.target.files?.[0];
   if(file){$("preview").src=URL.createObjectURL(file);$("preview").style.display="block";}
 });
+$("defaultsForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+  const button=$("saveDefaults"),status=$("defaultsStatus");
+  button.disabled=true;status.textContent="Ukládám trvalé údaje…";
+  try{
+    const saved=await request("defaults",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        location:$("defaultsLocation").value.trim(),
+        description:$("defaultsDescription").value.trim()
+      })
+    });
+    defaults=saved.defaults;
+    $("defaultsLocation").value=defaults.location;
+    $("defaultsDescription").value=defaults.description;
+    status.textContent="Trvalé údaje uloženy. Budou předvyplněné u všech nových termínů.";
+    status.style.color="#1b6945";
+  }catch(e){status.textContent="Nepodařilo se uložit: "+e.message;status.style.color="#a73223";}
+  finally{button.disabled=false;}
+});
 $("new").onclick=()=>openForm();$("cancel").onclick=closeForm;
-(async()=>{try{const data=await request("data");items=data.items||[];displayList();message("Přihlášený správce: "+data.editor+". Můžeš samostatně publikovat.");}
-catch(e){message(e.message+" Přístup zatím není připravený, dokud správce webu nedokončí nastavení Cloudflare Access a úložiště.",true);$("new").disabled=true;$("list").replaceChildren(element("p","Přístup k datům školičky zatím není aktivní."));}})();
+(async()=>{
+  try{
+    const data=await request("data");
+    items=data.items||[];displayList();
+    message("Přihlášený správce: "+data.editor+". Můžeš samostatně publikovat.");
+    try{
+      const dataDefaults=await request("defaults");
+      if(dataDefaults.defaults)defaults=dataDefaults.defaults;
+      $("defaultsLocation").value=defaults.location;
+      $("defaultsDescription").value=defaults.description;
+    }catch(error){
+      $("defaultsStatus").textContent="Nepodařilo se načíst trvalé údaje: "+error.message;
+      $("defaultsStatus").style.color="#a73223";
+    }
+  }catch(e){
+    message(e.message+" Přístup zatím není připravený, dokud správce webu nedokončí nastavení Cloudflare Access a úložiště.",true);
+    $("new").disabled=true;$("saveDefaults").disabled=true;
+    $("list").replaceChildren(element("p","Přístup k datům školičky zatím není aktivní."));
+  }
+})();
 </script></body></html>

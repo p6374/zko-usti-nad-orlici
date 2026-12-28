@@ -1,6 +1,7 @@
 // Oddělené rozhraní správce školičky. Bez ověřeného Cloudflare Access neumožní žádné změny.
 // Potřebuje KV binding SKOLICKA_KV a proměnné CF_ACCESS_TEAM_NAME, CF_ACCESS_AUD, SKOLICKA_EDITORS.
 const DATA_KEY = "skolicka:items";
+const DEFAULTS_KEY = "skolicka:defaults";
 const MAX_IMAGE = 3 * 1024 * 1024;
 let jwksMemo = null, jwksUntil = 0;
 const json = (value, status=200) => Response.json(value, {status, headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
@@ -70,15 +71,33 @@ export async function onRequest(context) {
   const user=await editor(request,env);
   if(user.error) return err(user.error,user.status);
   const action=context.params.action;
-  if(action!=="data"&&action!=="image") return err("Nenalezeno.",404);
+  if(action!=="data"&&action!=="image"&&action!=="defaults") return err("Nenalezeno.",404);
   if(request.method==="GET"&&action==="data"){
     const items=await env.SKOLICKA_KV.get(DATA_KEY,"json");
     return json({items:Array.isArray(items)?items:[], editor:user.email});
+  }
+  if(request.method==="GET"&&action==="defaults"){
+    const saved=await env.SKOLICKA_KV.get(DEFAULTS_KEY,"json");
+    return json({defaults:{
+      location:typeof saved?.location==="string"?saved.location:"Cvičiště ZKO",
+      description:typeof saved?.description==="string"?saved.description:""
+    }});
   }
   if(request.method!=="POST") return err("Nepodporovaná metoda.",405);
   // Zápisy smějí přicházet pouze z naší administrace, nikoliv z jiných webů.
   const origin=request.headers.get("Origin");
   if(origin!==new URL(request.url).origin) return err("Nepovolený původ požadavku.",403);
+  if(action==="defaults"){
+    if(!(request.headers.get("Content-Type")||"").includes("application/json"))return err("Neplatný formát.",415);
+    if(Number(request.headers.get("Content-Length")||0)>5000)return err("Příliš mnoho dat.",413);
+    let body;
+    try{body=await request.json();}catch{return err("Neplatný JSON.");}
+    if(!body||typeof body.location!=="string"||typeof body.description!=="string"||
+       body.location.length>130||body.description.length>1800)return err("Neplatné trvalé údaje.");
+    const defaults={location:body.location.trim(),description:body.description.trim()};
+    await env.SKOLICKA_KV.put(DEFAULTS_KEY,JSON.stringify(defaults));
+    return json({ok:true,defaults});
+  }
   if(action==="data") {
     if(!(request.headers.get("Content-Type")||"").includes("application/json"))return err("Neplatný formát.",415);
     if(Number(request.headers.get("Content-Length")||0)>100000)return err("Příliš mnoho dat.",413);
