@@ -80,7 +80,7 @@ export async function onRequest(context) {
     const saved=await env.SKOLICKA_KV.get(DEFAULTS_KEY,"json");
     return json({defaults:{
       location:typeof saved?.location==="string"?saved.location:"Cvičiště ZKO",
-      description:typeof saved?.description==="string"?saved.description:""
+      description:typeof saved?.description==="string"?saved.description:"K výcviku je nutno se přihlásit SMS nejpozději 3 hodiny předem."
     }});
   }
   if(request.method!=="POST") return err("Nepodporovaná metoda.",405);
