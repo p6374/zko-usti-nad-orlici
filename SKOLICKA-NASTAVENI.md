@@ -45,3 +45,8 @@ Pozor: e-mail vlastníka je nutné přidat do **obou** seznamů, tedy Cloudflare
 - Jde o základní jednoredaktorový systém. Pokud začne upravovat více lidí současně, je vhodné doplnit transakční uložení (D1).
 - Nepředávat žádná hesla nebo API tokeny do chatu; všechna nastavení se provádějí přímo v Cloudflare.
 - Pro rozšíření práv v budoucnu vytvořit nové role a serverové endpointy, nikoliv dávat editorovi přístup do GitHubu nebo Cloudflare.
+
+## Diagnostika nasazení
+- Po uložení `SKOLICKA_KV`, `CF_ACCESS_TEAM_NAME`, `CF_ACCESS_AUD` a `SKOLICKA_EDITORS` je nutné nové produkční nasazení. Pokud opakované nasazení starší verze načte staré konfigurace, proveďte novou změnu v GitHubu, aby se spustilo nové nasazení hlavní větve.
+- Hlášení `Chybí nastavení ověření správce` z endpointu `/sprava-skolicky/api/data` znamená, že Pages Function nedostává jednu či více z uvedených konfiguračních proměnných. Nezaměňovat s chybějícím přihlášením (`Přihlášení je vyžadováno`).
+- Testujte v anonymním okně. Pokud se na chráněné cestě nezobrazí ověření přes Cloudflare Access, prověřte přiřazení aplikace a cesty ve správě Cloudflare. Veřejná stránka `/skolicka/` i hlavní web musí zůstat dostupné bez přihlášení.
